@@ -1,0 +1,8 @@
+.env file
+
+MAIL_USERNAME=seu-email@gmail.com
+MAIL_PASSWORD=sua-senha-de-app
+
+MINIO_ENDPOINT=http://127.0.0.1:9000
+MINIO_ACCESS_KEY=
+MINIO_SECRET_KEY=
