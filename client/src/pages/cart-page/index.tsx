@@ -18,7 +18,8 @@ export const CartPage = () => {
     const productColumnTemplate = (item: ICartItem) => {
         const imageUrl = item.product.image.startsWith('http') 
             ? item.product.image 
-            : `http://localhost:8044${item.product.image}`;
+            // ** Correção da porta do backend de 8044 para 8080 para carregar a imagem estática do produto
+            : `http://localhost:8080${item.product.image}`;
 
         return (
             <div className="flex align-items-center gap-3">

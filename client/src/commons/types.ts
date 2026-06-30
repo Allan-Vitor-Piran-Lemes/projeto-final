@@ -4,6 +4,8 @@ export interface IUserRegister {
   password: string;
   cpf: string;
   telefone: string;
+  // ** Campo email adicionado para enviar o e-mail no payload de cadastro (exigido pelo backend)
+  email?: string;
 }
 
 export interface IResponse {

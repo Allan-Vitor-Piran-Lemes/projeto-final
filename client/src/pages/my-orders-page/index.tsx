@@ -11,11 +11,17 @@ export const MyOrdersPage = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        loadOrders();
+        loadOrders(false);
+        // ** Configura um intervalo de polling silencioso a cada 5 segundos para sincronizar as atualizações do admin em tempo real
+        const interval = setInterval(() => {
+            loadOrders(true);
+        }, 5000);
+
+        return () => clearInterval(interval);
     }, []);
 
-    const loadOrders = async () => {
-        setLoading(true);
+    const loadOrders = async (silent = false) => {
+        if (!silent) setLoading(true);
         try {
             const response = await OrderService.getMyOrders();
             if (response.success && Array.isArray(response.data)) {
@@ -28,7 +34,18 @@ export const MyOrdersPage = () => {
             console.error("Erro ao carregar pedidos", error);
             setOrders([]);
         } finally {
-            setLoading(false);
+            if (!silent) setLoading(false);
+        }
+    };
+
+    const getStatusDescricao = (status?: string) => {
+        // ** Mapeamento auxiliar do status do enum do backend para descrição em português no frontend
+        switch (status) {
+            case 'AGUARDANDO_PAGAMENTO': return 'Aguardando Pagamento';
+            case 'PAGO': return 'Pago';
+            case 'EM_TRANSPORTE': return 'Em Transporte';
+            case 'CONCLUIDO': return 'Concluído';
+            default: return status || 'Realizado';
         }
     };
 
@@ -80,17 +97,20 @@ export const MyOrdersPage = () => {
                             
                             <div className="order-body">
                                 <div className="order-status">
-                                    <span className="status-badge success">Realizado</span>
+                                    {/* ** Exibindo o status real do pedido e aplicando a classe de cor correspondente */}
+                                    <span className={`status-badge ${(order.status || '').toLowerCase()}`}>
+                                        {getStatusDescricao(order.status)}
+                                    </span>
                                 </div>
 
                                 {/* --- AQUI ESTÁ A ÚNICA ADIÇÃO: IMAGENS DOS PRODUTOS --- */}
                                 <div style={{ display: 'flex', gap: '8px', margin: '12px 0', overflowX: 'auto' }}>
                                     {order.items?.map((item: any, idx: number) => {
-                                        // Lógica para corrigir a URL da imagem
+                                        // ** Correção da porta do backend de 8044 para 8080 para carregar a imagem estática do produto
                                         const rawImg = item.product?.image || "";
                                         const imgUrl = rawImg.startsWith('http') 
                                             ? rawImg 
-                                            : `http://localhost:8044${rawImg}`;
+                                            : `http://localhost:8080${rawImg}`;
 
                                         return (
                                             <img 

@@ -49,7 +49,8 @@ export const ProductDetailPage = () => {
   const getFullImageUrl = (path: string | undefined) => {
     if (!path) return "https://placehold.co/600x400?text=Sem+Imagem";
     if (path.startsWith('http')) return path;
-    return `http://localhost:8044${path}`;
+    // ** Correção da porta do backend de 8044 para 8080 para carregar a imagem estática do produto
+    return `http://localhost:8080${path}`;
   };
   
   const handleAddToCart = () => {

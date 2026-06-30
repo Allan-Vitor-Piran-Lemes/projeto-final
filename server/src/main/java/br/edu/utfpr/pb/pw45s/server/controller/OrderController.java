@@ -11,7 +11,7 @@ import br.edu.utfpr.pb.pw45s.server.service.AuthService;
 import br.edu.utfpr.pb.pw45s.server.service.ICrudService;
 import br.edu.utfpr.pb.pw45s.server.service.IOrderItensService;
 import br.edu.utfpr.pb.pw45s.server.service.IOrderService;
-import cn.hutool.core.io.resource.InputStreamResource;
+import org.springframework.core.io.InputStreamResource;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -364,7 +364,8 @@ public class OrderController extends CrudController<Order, OrderDTO, Long> {
     @PostMapping("/{id}/concluido")
     public ResponseEntity<OrderResponseDTO> receberConclusao(
             @Parameter(description = "ID do pedido", required = true) @PathVariable Long id,
-            Authentication authentication) { // <-- ADICIONADO PARAMETRO DE AUTENTICAÇÃO
+            Authentication authentication) {
+
         Long userId = authService.getAuthenticatedUserId();
         Order order = orderService.findOrderById(id);
         if (order == null) return ResponseEntity.notFound().build();
@@ -372,10 +373,10 @@ public class OrderController extends CrudController<Order, OrderDTO, Long> {
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(r -> r.getAuthority().equals("ROLE_ADMIN"));
 
-        // CORREÇÃO: Admin ganha bypass na conclusão da entrega
         if (order.getUser().getId() != userId && !isAdmin) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
+
         Order updated = orderService.updateStatus(id, OrderStatus.CONCLUIDO);
         return ResponseEntity.ok(convertToResponseDTO(updated));
     }

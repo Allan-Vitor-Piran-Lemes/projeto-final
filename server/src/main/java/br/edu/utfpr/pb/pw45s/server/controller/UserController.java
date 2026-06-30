@@ -68,7 +68,22 @@ public class UserController {
         if (userOpt.isEmpty()) return ResponseEntity.notFound().build();
 
         User user = userOpt.get();
-        user.setActive(!user.isActive()); // Inverte o booleano (se tá ativo desativa, se tá inativo ativa)
+        boolean newActive = !user.isActive();
+        user.setActive(newActive); // Inverte o booleano (se tá ativo desativa, se tá inativo ativa)
+
+        // ** Atualiza automaticamente a role baseado no novo status:
+        // ** Ativo = Administrador (ROLE_ADMIN), Inativo = Cliente Comum (ROLE_USER)
+        br.edu.utfpr.pb.pw45s.server.model.Authority authority = new br.edu.utfpr.pb.pw45s.server.model.Authority();
+        if (newActive) {
+            authority.setId(2L); // ID correspondente a ROLE_ADMIN no banco
+            authority.setAuthority("ROLE_ADMIN");
+        } else {
+            authority.setId(1L); // ID correspondente a ROLE_USER / Cliente Comum no banco
+            authority.setAuthority("ROLE_USER");
+        }
+        user.getUserAuthorities().clear();
+        user.getUserAuthorities().add(authority);
+
         userRepository.save(user);
 
         return ResponseEntity.ok(new GenericResponse("Status do usuário alterado com sucesso"));

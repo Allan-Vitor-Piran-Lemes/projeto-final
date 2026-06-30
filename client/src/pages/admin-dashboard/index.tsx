@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+// ** Importação do axios do projeto configurada com tokens de autenticação
+import { api } from '@/lib/axios';
+import React, { useState, useEffect, useRef } from 'react';
+import { Toast } from 'primereact/toast'; // ** Importando componente de Toast do PrimeReact
 import { AdminOrdersTab } from './tabs/AdminOrdersTab';
 import { AdminUsersTab } from './tabs/AdminUsersTab';
 import './styles.css';
@@ -11,6 +13,13 @@ export const AdminDashboardPage: React.FC = () => {
   // Estado da barra de pesquisa global unificada
   const [searchTerm, setSearchTerm] = useState('');
   
+  // ** Ref para disparar as notificações Toast do PrimeReact no painel admin
+  const toast = useRef<Toast>(null);
+
+  const showToast = (severity: 'success' | 'info' | 'warn' | 'error', summary: string, detail: string) => {
+    toast.current?.show({ severity, summary, detail, life: 3000 });
+  };
+
   // Estado dos totalizadores reais vindos da API
   const [summary, setSummary] = useState({
     AGUARDANDO_PAGAMENTO: 0,
@@ -19,22 +28,25 @@ export const AdminDashboardPage: React.FC = () => {
     CONCLUIDO: 0
   });
 
-  // Histórico de atividades/logs estático para agregar valor ao projeto
-  const [recentLogs] = useState([
-    { id: 1, texto: "Pedido pago e e-mail de notificação enviado ao cliente", data: "Hoje às 14:32" },
-    { id: 2, texto: "Nota Fiscal em formato PDF anexada e salva no MinIO", data: "Hoje às 11:15" },
-    { id: 3, texto: "Novo usuário cadastrado e aguardando ativação do Administrador", data: "Ontem às 18:40" }
-  ]);
+  // ** Estado para carregar dinamicamente o histórico real de atividades e logs do banco de dados
+  const [recentLogs, setRecentLogs] = useState<any[]>([]);
 
   useEffect(() => {
     // Busca os totalizadores reais do banco de dados através da rota que criamos
-    axios.get('http://localhost:8080/orders/dashboard/summary')
+    api.get('/orders/dashboard/summary')
       .then(res => setSummary(res.data))
       .catch(err => console.error("Erro ao carregar sumário do dashboard", err));
+
+    // ** Busca dinamicamente os logs reais de auditoria do banco
+    api.get('/order-logs')
+      .then(res => setRecentLogs(res.data))
+      .catch(err => console.error("Erro ao carregar logs de auditoria", err));
   }, []);
 
   return (
     <div className="admin-dashboard-container">
+      {/* ** Componente Toast para notificações bonitas do PrimeReact no painel admin */}
+      <Toast ref={toast} />
       <h2>Painel Administrativo</h2>
 
       {/* BARRA DE PESQUISA GLOBAL */}
@@ -84,12 +96,12 @@ export const AdminDashboardPage: React.FC = () => {
         </button>
       </div>
 
-      {/* RENDERIZAÇÃO DAS SUB-ABAS PASSANDO O TERMO DE PESQUISA */}
+      {/* ** Passando a função showToast para que as sub-abas possam emitir notificações nativas bonitas do PrimeReact */}
       <div className="tab-content-wrapper">
         {activeTab === 'pedidos' ? (
-          <AdminOrdersTab searchTerm={searchTerm} />
+          <AdminOrdersTab searchTerm={searchTerm} showToast={showToast} />
         ) : (
-          <AdminUsersTab searchTerm={searchTerm} />
+          <AdminUsersTab searchTerm={searchTerm} showToast={showToast} />
         )}
       </div>
 
@@ -99,12 +111,15 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="recent-activity-logs">
         <h3>📜 Histórico de Alterações de Status e Logs</h3>
         <div className="logs-list">
-          {recentLogs.map(log => (
+          {/* ** Renderizando logs reais carregados do banco, limitando aos 10 mais recentes de forma segura */}
+          {Array.isArray(recentLogs) && recentLogs.slice(0, 10).map(log => (
             <div key={log.id} className="log-row">
-              <span className="log-text">{log.texto}</span>
-              <span className="log-date">{log.data}</span>
+              <span className="log-order-id">Pedido #{log.orderId || ''}</span>
+              <span className="log-text">{log.description || ''}</span>
+              <span className="log-date">{log.data ? new Date(log.data).toLocaleString('pt-BR') : ''}</span>
             </div>
           ))}
+          {(!Array.isArray(recentLogs) || recentLogs.length === 0) && <div style={{ padding: '12px', textAlign: 'center', color: '#64748b' }}>Nenhum log registrado ainda.</div>}
         </div>
       </div>
     </div>

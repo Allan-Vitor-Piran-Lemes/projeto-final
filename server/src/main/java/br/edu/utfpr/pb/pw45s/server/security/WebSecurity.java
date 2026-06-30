@@ -70,6 +70,8 @@ public class WebSecurity {
 
                 .requestMatchers("/products/**").permitAll()
                 .requestMatchers("/categories/**").permitAll()
+                // ** Permite acesso público ao diretório de imagens estáticas dos produtos (/mage/**)
+                .requestMatchers("/mage/**").permitAll()
                 //as demais rotas da aplicação só podem ser acessadas se o usuário estiver autenticado
 
                 .requestMatchers("/v3/**").permitAll()

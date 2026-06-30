@@ -32,7 +32,7 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
   // Se vier da web (http...), usamos direto.
   const imageUrl = product.image.startsWith('http') 
     ? product.image 
-    : `http://localhost:8044${product.image}`;
+    : `http://localhost:8080${product.image}`;
 
   return (
     <div className="product-card-custom"> 

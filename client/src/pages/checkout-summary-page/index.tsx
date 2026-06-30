@@ -143,10 +143,10 @@ export const CheckoutSummaryPage = () => {
                     </div>
                     <div className="products-card">
                         {cart.map(item => {
-                            // --- AQUI A CORREÇÃO: Ajusta o caminho da imagem ---
+                            // ** Correção da porta do backend de 8044 para 8080 para carregar a imagem estática do produto
                             const imageUrl = item.product.image.startsWith('http') 
                                 ? item.product.image 
-                                : `http://localhost:8044${item.product.image}`;
+                                : `http://localhost:8080${item.product.image}`;
 
                             return (
                                 <div key={item.product.id} className="product-item">

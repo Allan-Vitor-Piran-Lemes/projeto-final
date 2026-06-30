@@ -38,6 +38,7 @@ CREATE TABLE tb_user (
                          username     VARCHAR(255),
                          provider     VARCHAR(255),
                          email        VARCHAR(100),
+                         active       BOOLEAN NOT NULL DEFAULT FALSE,
                          PRIMARY KEY (id)
 );
 

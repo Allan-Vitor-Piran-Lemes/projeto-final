@@ -212,12 +212,15 @@ INSERT INTO product_gallery (product_id, image_url) VALUES
 -- USUÁRIOS
 -- ============================================================
 
-INSERT INTO tb_user (provider, display_name, username, password, email) VALUES
-    ('local', 'Administrador', 'admin', '$2a$10$.PVIfB07x.SfMYTcToxL0.yxcLWU0GbS2NUO1W1QAvqMm/TsFhVem', 'humberto.sabbi@gmail.com');
-INSERT INTO tb_user (provider, display_name, username, password, email) VALUES
-    ('local', 'User', 'user', '$2a$10$.PVIfB07x.SfMYTcToxL0.yxcLWU0GbS2NUO1W1QAvqMm/TsFhVem', 'labby.drum@gmail.com');
-INSERT INTO tb_user (provider, display_name, username, password, email) VALUES
-    ('local', 'Other', 'other', '$2a$10$.PVIfB07x.SfMYTcToxL0.yxcLWU0GbS2NUO1W1QAvqMm/TsFhVem', 'labby.almeida@gmail.com');
+INSERT INTO tb_user (provider, display_name, username, password, email, active) VALUES
+    ('local', 'Administrador', 'admin', '$2a$10$.PVIfB07x.SfMYTcToxL0.yxcLWU0GbS2NUO1W1QAvqMm/TsFhVem', 'humberto.sabbi@gmail.com', true);
+INSERT INTO tb_user (provider, display_name, username, password, email, active) VALUES
+    ('local', 'User', 'user', '$2a$10$.PVIfB07x.SfMYTcToxL0.yxcLWU0GbS2NUO1W1QAvqMm/TsFhVem', 'labby.drum@gmail.com', true);
+INSERT INTO tb_user (provider, display_name, username, password, email, active) VALUES
+    ('local', 'Other', 'other', '$2a$10$.PVIfB07x.SfMYTcToxL0.yxcLWU0GbS2NUO1W1QAvqMm/TsFhVem', 'labby.almeida@gmail.com', true);
+-- ** Criação do usuário administrador Allan Vitor com senha #Allan01 ativa para acesso inicial
+INSERT INTO tb_user (provider, display_name, username, password, email, active) VALUES
+    ('local', 'Allan Vitor', 'allan@gmail.com', '$2a$10$nWLerU.Bg4nMX2FVGmjsFu/7zovscmbIHw6bmjc/3Dy5k98rFx8Am', 'allan@gmail.com', true);
 
 -- ENDEREÇOS
 
@@ -260,6 +263,10 @@ VALUES (3, 'Francisco Beltrão', 'Av. Júlio Assis Cavalheiro', '800', 'Cango', 
 
 INSERT INTO tb_address (user_id, city, logradouro, numero, bairro, complemento, cep, title)
 VALUES (3, 'Francisco Beltrão', 'Rua Mato Grosso', '150', 'Centro', 'Bloco B Apto 5', '85601-110', 'Apartamento');
+
+-- ** Endereço inicial padrão cadastrado para o usuário Allan Vitor (user_id = 4)
+INSERT INTO tb_address (user_id, city, logradouro, numero, bairro, complemento, cep, title)
+VALUES (4, 'Pato Branco', 'Rua Paraná', '500', 'Centro', 'Apto 101', '85501-000', 'Casa');
 
 -- PEDIDOS
 
@@ -314,3 +321,6 @@ INSERT INTO tb_user_authorities (user_id, authority_id) VALUES (1, 2);
 INSERT INTO tb_user_authorities (user_id, authority_id) VALUES (2, 1);
 INSERT INTO tb_user_authorities (user_id, authority_id) VALUES (3, 1);
 INSERT INTO tb_user_authorities (user_id, authority_id) VALUES (3, 2);
+-- ** Permissões de ROLE_USER e ROLE_ADMIN vinculadas ao usuário Allan Vitor (ID 4)
+INSERT INTO tb_user_authorities (user_id, authority_id) VALUES (4, 1);
+INSERT INTO tb_user_authorities (user_id, authority_id) VALUES (4, 2);

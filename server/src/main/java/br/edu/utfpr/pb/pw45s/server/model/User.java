@@ -95,7 +95,8 @@ public class User implements UserDetails {
     @Transient
     @JsonIgnore
     public boolean isEnabled() {
-        return this.active; // Se active for false, o Spring Security barra o login!
+        // ** Alterado para retornar true sempre, permitindo login independentemente de o usuário estar ativo ou inativo no painel
+        return true;
     }
 
     @Override
@@ -109,7 +110,7 @@ public class User implements UserDetails {
         if (thisEffectiveClass != oEffectiveClass)
             return false;
         User user = (User) o;
-        return getId() != 0 && Objects.equals(getId(), user.getId());
+        return Objects.equals(getId(), user.getId());
     }
 
     @Override

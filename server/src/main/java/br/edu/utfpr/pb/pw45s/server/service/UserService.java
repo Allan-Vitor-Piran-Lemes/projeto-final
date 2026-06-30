@@ -29,6 +29,10 @@ public class UserService {
 
         user.setPassword( passwordEncoder.encode(user.getPassword()) );
         log.info("Encoding the password.");
+        // ** Ajuste para setar o provedor padrão 'local' se estiver nulo, evitando erro de Constraint no banco de dados (@NotNull no JPA)
+        if (user.getProvider() == null) {
+            user.setProvider(br.edu.utfpr.pb.pw45s.server.model.AuthProvider.local);
+        }
         Set<Authority> authorities = new HashSet<>();
         authorities.add(authorityRepository.findByAuthority("ROLE_USER"));
         user.setUserAuthorities(authorities);

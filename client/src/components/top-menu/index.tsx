@@ -91,7 +91,8 @@ const TopMenu: React.FC = () => {
 
                                     {/* ==================================================================================== */}
                                     {/* NOVO BLOCO ADICIONADO: Se o usuário logado for ADMIN, renderiza o Painel Administrador */}
-                                    {authenticatedUser && (authenticatedUser as any).role === 'ADMIN' && (
+                                    {/* ** Ajuste do check para verificar se 'ROLE_ADMIN' existe nas authorities do usuário */}
+                                    {authenticatedUser && authenticatedUser.authorities?.some(a => a.authority === 'ROLE_ADMIN') && (
                                         <li onClick={() => { navigate("/admin/dashboard"); setShowUserMenu(false); }}>
                                             <i className="pi pi-briefcase"></i> Painel Administrador
                                         </li>

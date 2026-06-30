@@ -50,12 +50,15 @@ export const AuthPage: React.FC = () => {
     const toast = useRef<Toast>(null);
     const navigate = useNavigate();
     const location = useLocation();
-    const { handleLogin } = useAuth();
+    const { handleLogin, handleLogout } = useAuth();
 
     // Captura a página anterior (ex: /checkout/address) ou define a Home como padrão
     const from = location.state?.from?.pathname || location.state?.from || "/";
 
     useEffect(() => {
+        // ** Limpa qualquer sessão ativa anterior (cookies/localStorage) ao entrar nas rotas de login/registro para evitar misturar contas
+        handleLogout();
+
         if (location.pathname === '/register') {
             setIsRightPanelActive(true);
         } else {
@@ -79,6 +82,8 @@ export const AuthPage: React.FC = () => {
             const userData: IUserRegister = {
                 displayName: data.displayName,
                 username: data.username,
+                // ** Mapeia o email digitado (armazenado em data.username) no campo email esperado pelo backend
+                email: data.username,
                 password: data.password,
                 cpf: data.cpf,
                 telefone: data.telefone
@@ -87,24 +92,35 @@ export const AuthPage: React.FC = () => {
             const response = await UserService.signup(userData);
 
             if (response.success) {
-                toast.current?.show({ severity: 'success', summary: 'Sucesso', detail: 'Conta criada! Entrando...', life: 2000 });
-                
-                // AUTO-LOGIN
-                try {
-                    const loginResponse = await AuthService.login({ 
-                        username: data.username, 
-                        password: data.password 
+                // ** Efetua o login automático imediatamente após o cadastro bem-sucedido
+                const loginResponse = await AuthService.login({ 
+                    username: data.username, 
+                    password: data.password 
+                });
+
+                if (loginResponse.success && loginResponse.data) {
+                    handleLogin(loginResponse.data as AuthenticationResponse);
+                    toast.current?.show({ 
+                        severity: 'success', 
+                        summary: 'Cadastro Realizado', 
+                        detail: 'Sua conta foi criada e você já está logado!', 
+                        life: 3000 
                     });
-                    
-                    if (loginResponse.success && loginResponse.data) {
-                        handleLogin(loginResponse.data as AuthenticationResponse);
-                        // Redireciona para onde o usuário estava antes (ex: checkout)
-                        setTimeout(() => navigate(from, { replace: true }), 1000);
-                    }
-                } catch (loginError) {
                     resetReg();
-                    setIsRightPanelActive(false);
-                    toast.current?.show({ severity: 'info', summary: 'Login', detail: 'Faça login com sua nova conta.' });
+                    setTimeout(() => {
+                        navigate("/", { replace: true });
+                    }, 800);
+                } else {
+                    toast.current?.show({ 
+                        severity: 'success', 
+                        summary: 'Cadastro Realizado', 
+                        detail: 'Conta criada com sucesso! Faça login para entrar.', 
+                        life: 4000 
+                    });
+                    resetReg();
+                    setTimeout(() => {
+                        navigate("/", { replace: true });
+                    }, 3000);
                 }
             } else {
                 const msg = response.message || 'Falha ao criar conta.';
@@ -233,7 +249,6 @@ export const AuthPage: React.FC = () => {
                         <div className="overlay-panel overlay-left">
                             <h2 className="auth-title-primary">Bem Vindo!</h2>
                             <p className="description-primary">Já tem conta?</p>
-                            {/* AQUI ESTAVA O PROBLEMA: Agora passamos o state (histórico) ao navegar */}
                             <button 
                                 className="btn-primary" 
                                 onClick={() => { 
@@ -247,7 +262,6 @@ export const AuthPage: React.FC = () => {
                         <div className="overlay-panel overlay-right">
                             <h2 className="auth-title-primary">Olá, Amigo!</h2>
                             <p className="description-primary">Cadastre-se agora</p>
-                            {/* AQUI TAMBÉM: Passamos o state ao ir para o registro */}
                             <button 
                                 className="btn-primary" 
                                 onClick={() => { 

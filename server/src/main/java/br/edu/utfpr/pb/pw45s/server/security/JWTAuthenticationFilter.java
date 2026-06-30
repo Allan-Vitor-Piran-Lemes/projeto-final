@@ -35,13 +35,13 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException {
         try {
             User credentials = new ObjectMapper().readValue(request.getInputStream(), User.class);
-            User user = (User) authService.loadUserByUsername(credentials.getUsername());
 
+            // ** Correção crítica: Usando o construtor de 2 argumentos (sem authorities) para criar um token NÃO AUTENTICADO.
+            // ** Isso força o Spring Security (via DaoAuthenticationProvider) a validar a senha criptografada e o status da conta (ativo/inativo).
             return authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             credentials.getUsername(),
-                            credentials.getPassword(),
-                            user.getAuthorities()
+                            credentials.getPassword()
                     )
             );
         } catch (IOException e) {
@@ -68,7 +68,5 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
                 new ObjectMapper().writeValueAsString(
                         new AuthenticationResponse(token, new UserResponseDTO(user)))
         );
-
-
     }
 }
