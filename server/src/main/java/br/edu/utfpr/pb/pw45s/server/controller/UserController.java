@@ -53,14 +53,14 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new GenericResponse("Usuário salvo com sucesso"));
     }
 
-    // NOVA ROTA: Listar todos os usuários na tabela do Admin
+    // Listar todos os usuários na tabela do Admin
     @GetMapping
     @Operation(summary = "Listar todos os usuários", description = "Retorna todos os usuários cadastrados. Uso do Admin.")
     public ResponseEntity<List<User>> getAllUsers() {
         return ResponseEntity.ok(userRepository.findAll());
     }
 
-    // NOVA ROTA: Ativar ou inativar o usuário pelo Painel Admin
+    // Ativar ou inativar o usuário pelo Painel Admin
     @PutMapping("/{id}/toggle-active")
     @Operation(summary = "Alternar status ativo/inativo do usuário", description = "Ativa ou inativa uma conta.")
     public ResponseEntity<?> toggleActive(@PathVariable Long id) {
@@ -71,8 +71,8 @@ public class UserController {
         boolean newActive = !user.isActive();
         user.setActive(newActive); // Inverte o booleano (se tá ativo desativa, se tá inativo ativa)
 
-        // ** Atualiza automaticamente a role baseado no novo status:
-        // ** Ativo = Administrador (ROLE_ADMIN), Inativo = Cliente Comum (ROLE_USER)
+        // Atualiza automaticamente a role baseado no novo status:
+        //  Ativo = Administrador (ROLE_ADMIN), Inativo = Cliente Comum (ROLE_USER)
         br.edu.utfpr.pb.pw45s.server.model.Authority authority = new br.edu.utfpr.pb.pw45s.server.model.Authority();
         if (newActive) {
             authority.setId(2L); // ID correspondente a ROLE_ADMIN no banco
@@ -89,7 +89,7 @@ public class UserController {
         return ResponseEntity.ok(new GenericResponse("Status do usuário alterado com sucesso"));
     }
 
-    // NOVA ROTA: Permite ao Admin alterar a Role/Permissão do usuário
+    // Permite ao Admin alterar a Role/Permissão do usuário
     @PutMapping("/{id}/change-role")
     @Operation(summary = "Alterar perfil do usuário", description = "Muda o perfil entre CLIENT e ADMIN.")
     public ResponseEntity<?> changeRole(@PathVariable Long id, @RequestParam String role) {

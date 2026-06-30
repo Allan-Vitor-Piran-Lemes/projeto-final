@@ -56,7 +56,6 @@ export const AuthPage: React.FC = () => {
     const from = location.state?.from?.pathname || location.state?.from || "/";
 
     useEffect(() => {
-        // ** Limpa qualquer sessão ativa anterior (cookies/localStorage) ao entrar nas rotas de login/registro para evitar misturar contas
         handleLogout();
 
         if (location.pathname === '/register') {
@@ -66,7 +65,7 @@ export const AuthPage: React.FC = () => {
         }
     }, [location.pathname]);
 
-    // --- CADASTRO ---
+    // Cadastro
     const { 
         control: regControl, 
         handleSubmit: handleReg, 
@@ -82,7 +81,6 @@ export const AuthPage: React.FC = () => {
             const userData: IUserRegister = {
                 displayName: data.displayName,
                 username: data.username,
-                // ** Mapeia o email digitado (armazenado em data.username) no campo email esperado pelo backend
                 email: data.username,
                 password: data.password,
                 cpf: data.cpf,
@@ -92,7 +90,6 @@ export const AuthPage: React.FC = () => {
             const response = await UserService.signup(userData);
 
             if (response.success) {
-                // ** Efetua o login automático imediatamente após o cadastro bem-sucedido
                 const loginResponse = await AuthService.login({ 
                     username: data.username, 
                     password: data.password 
@@ -140,7 +137,6 @@ export const AuthPage: React.FC = () => {
             if (response.success && response.data) {
                 handleLogin(response.data as AuthenticationResponse);
                 toast.current?.show({ severity: 'success', summary: 'Bem-vindo', detail: 'Login realizado!', life: 3000 });
-                // Redireciona para onde o usuário estava antes
                 setTimeout(() => navigate(from, { replace: true }), 500);
             } else {
                 toast.current?.show({ severity: 'error', summary: 'Erro', detail: 'Credenciais inválidas.', life: 3000 });
@@ -154,7 +150,7 @@ export const AuthPage: React.FC = () => {
             
             <div className="auth-card">
                 
-                {/* PAINEL DE CADASTRO */}
+                {/* Painel de cadastro */}
                 <div className="form-wrapper sign-up-wrapper">
                     <form className="auth-form-content" onSubmit={handleReg(onRegister)}>
                         <h2 className="auth-title-second">Criar uma Conta</h2>
@@ -213,7 +209,7 @@ export const AuthPage: React.FC = () => {
                     </form>
                 </div>
 
-                {/* PAINEL DE LOGIN */}
+                {/* Painel de login */}
                 <div className="form-wrapper sign-in-wrapper">
                     <form className="auth-form-content" onSubmit={handleLog(onLogin)}>
                         <h2 className="auth-title-second">Entrar</h2>
@@ -243,7 +239,7 @@ export const AuthPage: React.FC = () => {
                     </form>
                 </div>
 
-                {/* OVERLAY */}
+                {/* Overlay */}
                 <div className="overlay-container">
                     <div className="overlay">
                         <div className="overlay-panel overlay-left">

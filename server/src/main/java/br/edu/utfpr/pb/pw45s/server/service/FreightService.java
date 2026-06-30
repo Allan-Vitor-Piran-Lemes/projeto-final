@@ -75,7 +75,7 @@ public class FreightService {
             return new FreightResponseDTO(finalPrice, cheapestOption.getDeliveryTime());
 
         } catch (Exception e) {
-            // ** Fallback/Plano de contingência caso a chamada à API do Melhor Envio falhe (ex: token de sandbox expirado)
+            // Fallback/Plano de contingência caso a chamada à API do Melhor Envio falhe (ex: token de sandbox expirado)
             System.err.println("Erro ao chamar API do Melhor Envio (usando cálculo de frete simulado): " + e.getMessage());
 
             double valorSimulado = 22.90;

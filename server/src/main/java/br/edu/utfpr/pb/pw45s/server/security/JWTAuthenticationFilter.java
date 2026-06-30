@@ -36,8 +36,6 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         try {
             User credentials = new ObjectMapper().readValue(request.getInputStream(), User.class);
 
-            // ** Correção crítica: Usando o construtor de 2 argumentos (sem authorities) para criar um token NÃO AUTENTICADO.
-            // ** Isso força o Spring Security (via DaoAuthenticationProvider) a validar a senha criptografada e o status da conta (ativo/inativo).
             return authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             credentials.getUsername(),

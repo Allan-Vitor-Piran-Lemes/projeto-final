@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "primereact/button";
-import { InputText } from "primereact/inputtext"; // <--- 1. IMPORT NOVO
+import { InputText } from "primereact/inputtext"; 
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/hooks/use-auth";
 import { Badge } from 'primereact/badge';
@@ -36,12 +36,12 @@ const TopMenu: React.FC = () => {
 
     return (
         <header className="top-menu-header">
-            {/* 1. LOGO */}
+            {/* Logo */}
             <h1 className="top-menu-logo">
                 <Link to="/" className="top-menu-logo-link">Tabula</Link>
             </h1>
 
-            {/* 2. BARRA DE PESQUISA (NOVO - ADICIONADO AQUI) */}
+            {/* Barra de Pesquisa */}
             <div className="search-container">
                 <span className="p-input-icon-left w-full">
                     <i className="pi pi-search" />
@@ -53,7 +53,7 @@ const TopMenu: React.FC = () => {
                 </span>
             </div>
 
-            {/* 3. NAVEGAÇÃO (CARRINHO + USER) */}
+            {/* 3. Navegação (carrinho + user) */}
             <nav className="top-menu-nav">
                 
                 <div className="top-menu-cart-container mr-4">
@@ -89,15 +89,12 @@ const TopMenu: React.FC = () => {
                                         <i className="pi pi-box"></i> Meus Pedidos
                                     </li>
 
-                                    {/* ==================================================================================== */}
-                                    {/* NOVO BLOCO ADICIONADO: Se o usuário logado for ADMIN, renderiza o Painel Administrador */}
-                                    {/* ** Ajuste do check para verificar se 'ROLE_ADMIN' existe nas authorities do usuário */}
+                                    {/* Ajuste do check para verificar se 'ROLE_ADMIN' existe nas authorities do usuário */}
                                     {authenticatedUser && authenticatedUser.authorities?.some(a => a.authority === 'ROLE_ADMIN') && (
                                         <li onClick={() => { navigate("/admin/dashboard"); setShowUserMenu(false); }}>
                                             <i className="pi pi-briefcase"></i> Painel Administrador
                                         </li>
                                     )}
-                                    {/* ==================================================================================== */}
 
                                     <li onClick={handleLogoutClick} className="logout-item">
                                         <i className="pi pi-sign-out"></i> Sair da Conta

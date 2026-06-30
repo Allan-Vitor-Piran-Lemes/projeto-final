@@ -1,19 +1,15 @@
-// ** Importação do axios do projeto configurada com tokens de autenticação
 import { api } from '@/lib/axios';
 import React, { useState, useEffect, useRef } from 'react';
-import { Toast } from 'primereact/toast'; // ** Importando componente de Toast do PrimeReact
+import { Toast } from 'primereact/toast'; 
 import { AdminOrdersTab } from './tabs/AdminOrdersTab';
 import { AdminUsersTab } from './tabs/AdminUsersTab';
 import './styles.css';
 
 export const AdminDashboardPage: React.FC = () => {
-  // Controla qual aba de categoria está ativa
   const [activeTab, setActiveTab] = useState<'pedidos' | 'usuarios'>('pedidos');
   
-  // Estado da barra de pesquisa global unificada
   const [searchTerm, setSearchTerm] = useState('');
   
-  // ** Ref para disparar as notificações Toast do PrimeReact no painel admin
   const toast = useRef<Toast>(null);
 
   const showToast = (severity: 'success' | 'info' | 'warn' | 'error', summary: string, detail: string) => {
@@ -28,16 +24,16 @@ export const AdminDashboardPage: React.FC = () => {
     CONCLUIDO: 0
   });
 
-  // ** Estado para carregar dinamicamente o histórico real de atividades e logs do banco de dados
+  // Estado para carregar dinamicamente o histórico real de atividades e logs do banco de dados
   const [recentLogs, setRecentLogs] = useState<any[]>([]);
 
   useEffect(() => {
-    // Busca os totalizadores reais do banco de dados através da rota que criamos
+    // Busca os totalizadores 
     api.get('/orders/dashboard/summary')
       .then(res => setSummary(res.data))
       .catch(err => console.error("Erro ao carregar sumário do dashboard", err));
 
-    // ** Busca dinamicamente os logs reais de auditoria do banco
+    // Busca dinamicamente os logs 
     api.get('/order-logs')
       .then(res => setRecentLogs(res.data))
       .catch(err => console.error("Erro ao carregar logs de auditoria", err));
@@ -45,11 +41,10 @@ export const AdminDashboardPage: React.FC = () => {
 
   return (
     <div className="admin-dashboard-container">
-      {/* ** Componente Toast para notificações bonitas do PrimeReact no painel admin */}
       <Toast ref={toast} />
       <h2>Painel Administrativo</h2>
 
-      {/* BARRA DE PESQUISA GLOBAL */}
+      {/* Barra de pesquisa */}
       <div className="search-bar-container">
         <input 
           type="text" 
@@ -60,7 +55,6 @@ export const AdminDashboardPage: React.FC = () => {
         />
       </div>
 
-      {/* CARDS TOTALIZADORES EXIGIDOS PELO PROFESSOR */}
       <div className="dashboard-counters-grid">
         <div className="counter-card yellow">
           <span>Aguardando Pgto</span>
@@ -80,7 +74,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ABAS SELETORAS NO ESTILO DAS CATEGORIAS DA HOME */}
+      {/* Sub-abas */}
       <div className="admin-categories-tabs">
         <button 
           className={`tab-item ${activeTab === 'pedidos' ? 'active' : ''}`}
@@ -96,7 +90,7 @@ export const AdminDashboardPage: React.FC = () => {
         </button>
       </div>
 
-      {/* ** Passando a função showToast para que as sub-abas possam emitir notificações nativas bonitas do PrimeReact */}
+      {/* Para que as sub-abas possam emitir notificações */}
       <div className="tab-content-wrapper">
         {activeTab === 'pedidos' ? (
           <AdminOrdersTab searchTerm={searchTerm} showToast={showToast} />
@@ -107,12 +101,12 @@ export const AdminDashboardPage: React.FC = () => {
 
       <hr className="section-divider" />
 
-      {/* HISTÓRICO DE LOGS EXIGIDO NO ENUNCIADO */}
+      {/* Histórico de Logs*/}
       <div className="recent-activity-logs">
         <h3>📜 Histórico de Alterações de Status e Logs</h3>
         <div className="logs-list">
-          {/* ** Renderizando logs reais carregados do banco, limitando aos 10 mais recentes de forma segura */}
-          {Array.isArray(recentLogs) && recentLogs.slice(0, 10).map(log => (
+          {/* Renderizando todos os logs carregados do banco de dados */}
+          {Array.isArray(recentLogs) && recentLogs.map(log => (
             <div key={log.id} className="log-row">
               <span className="log-order-id">Pedido #{log.orderId || ''}</span>
               <span className="log-text">{log.description || ''}</span>

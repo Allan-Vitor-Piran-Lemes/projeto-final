@@ -204,7 +204,7 @@ public class OrderController extends CrudController<Order, OrderDTO, Long> {
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(r -> r.getAuthority().equals("ROLE_ADMIN"));
 
-        // CORREÇÃO: Bloqueia se for diferente E não for admin
+        // Bloqueia se for diferente E não for admin
         if (order.getUser().getId() != userId && !isAdmin) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -341,7 +341,7 @@ public class OrderController extends CrudController<Order, OrderDTO, Long> {
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(r -> r.getAuthority().equals("ROLE_ADMIN"));
 
-        // CORREÇÃO: Permite que o Admin execute o envio mesmo se não for o dono do pedido
+        // Permite que o Admin execute o envio mesmo se não for o dono do pedido
         if (order.getUser().getId() != userId && !isAdmin) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -400,7 +400,7 @@ public class OrderController extends CrudController<Order, OrderDTO, Long> {
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(r -> r.getAuthority().equals("ROLE_ADMIN"));
 
-        // CORREÇÃO: Admin ou o dono podem baixar o PDF da Nota Fiscal do MinIO
+        // Admin ou o dono podem baixar o PDF da Nota Fiscal do MinIO
         if (order.getUser().getId() != userId && !isAdmin)
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
@@ -416,7 +416,7 @@ public class OrderController extends CrudController<Order, OrderDTO, Long> {
                 .body(new InputStreamResource(stream));
     }
 
-    // NOVA ROTA: Retorna as contagens agrupadas por status para os cards do dashboard do Admin
+    // Retorna as contagens agrupadas por status para os cards do dashboard do Admin
     @GetMapping("/dashboard/summary")
     public ResponseEntity<?> getDashboardSummary() {
         List<Order> allOrders = orderRepository.findAll();

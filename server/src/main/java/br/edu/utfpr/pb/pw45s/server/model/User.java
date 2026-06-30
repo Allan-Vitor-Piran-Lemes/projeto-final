@@ -95,7 +95,6 @@ public class User implements UserDetails {
     @Transient
     @JsonIgnore
     public boolean isEnabled() {
-        // ** Alterado para retornar true sempre, permitindo login independentemente de o usuário estar ativo ou inativo no painel
         return true;
     }
 

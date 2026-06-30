@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-// ** Importando a instância configurada do axios com autenticação
 import { api } from '@/lib/axios';
 
 interface UserInfo {
@@ -19,11 +18,10 @@ interface Order {
 
 interface TabProps { 
   searchTerm: string; 
-  // ** Recebendo a função showToast do componente pai para notificações bonitas do PrimeReact
   showToast: (severity: 'success' | 'info' | 'warn' | 'error', summary: string, detail: string) => void;
 }
 
-// ** Mapeamento auxiliar do status do enum do backend para descrição em português no frontend
+// Mapeamento auxiliar do status do enum do backend para descrição em português no frontend
 const getStatusDescricao = (status: string) => {
   switch (status) {
     case 'AGUARDANDO_PAGAMENTO': return 'Aguardando pagamento';
@@ -44,7 +42,7 @@ export const AdminOrdersTab: React.FC<TabProps> = ({ searchTerm, showToast }) =>
 
   const fetchOrders = async () => {
     try {
-      // ** Chamada autenticada para listar todos os pedidos
+      // Chamada autenticada para listar todos os pedidos
       const response = await api.get('/orders');
       setOrders(response.data);
     } catch (error) {
@@ -56,7 +54,7 @@ export const AdminOrdersTab: React.FC<TabProps> = ({ searchTerm, showToast }) =>
     fetchOrders(); 
   }, []);
 
-  // ** Função executada ao clicar no botão de "Processar" pedido
+  // Função executada ao clicar no botão de "Processar" pedido
   const handleProcessClick = async (order: Order) => {
     setSelectedOrder(order);
     setNewStatus(order.status);
@@ -64,7 +62,7 @@ export const AdminOrdersTab: React.FC<TabProps> = ({ searchTerm, showToast }) =>
     setFile(null);
     setOrderDetail(null);
     try {
-      // ** Chamada autenticada para buscar detalhes completos e itens do pedido
+      // Chamada autenticada para buscar detalhes completos e itens do pedido
       const response = await api.get(`/orders/detail/${order.id}`);
       setOrderDetail(response.data);
     } catch (err) {
@@ -79,38 +77,35 @@ export const AdminOrdersTab: React.FC<TabProps> = ({ searchTerm, showToast }) =>
 
     try {
       if (newStatus === 'PAGO') {
-        // ** Chamada POST autenticada para marcar o status do pedido como PAGO
+        // Chamada POST autenticada para marcar o status do pedido como PAGO
         await api.post(`/orders/${selectedOrder.id}/pago`);
       } else if (newStatus === 'EM_TRANSPORTE') {
         if (!file) { 
-          // ** Exibe notificação de aviso Toast
           showToast('warn', 'Aviso', 'O PDF da Nota Fiscal é obrigatório para este status!'); 
           return; 
         }
         const formData = new FormData();
         formData.append('file', file);
-        // ** Chamada POST autenticada com upload de arquivo PDF para marcar o status do pedido como EM_TRANSPORTE
+        // Chamada POST autenticada com upload de arquivo PDF para marcar o status do pedido como EM_TRANSPORTE
         await api.post(`/orders/${selectedOrder.id}/enviado`, formData, {
           headers: { 'Content-Type': 'multipart/form-data' }
         });
       } else if (newStatus === 'CONCLUIDO') {
-        // ** Chamada POST autenticada para marcar o status do pedido como CONCLUIDO
+        // Chamada POST autenticada para marcar o status do pedido como CONCLUIDO
         await api.post(`/orders/${selectedOrder.id}/concluido`);
       }
       
-      // ** Exibe notificação de sucesso estilizada Toast
       showToast('success', 'Sucesso', 'Pedido atualizado com sucesso e notificação enviada!');
       fetchOrders();
       setSelectedOrder(null);
       setOrderDetail(null);
       setFile(null);
     } catch (err) {
-      // ** Notificação de erro estilizada Toast
       showToast('error', 'Erro', 'Erro ao processar alteração do status.');
     }
   };
 
-  // ** Pesquisa unificada por código do pedido (ID), status ou e-mail do cliente (com verificações de segurança contra valores nulos)
+  // Pesquisa unificada por código do pedido (ID), status ou e-mail do cliente
   const filteredOrders = Array.isArray(orders) ? orders.filter(o => {
     const orderId = o.id ? o.id.toString() : '';
     const statusVal = o.status || '';
@@ -125,13 +120,13 @@ export const AdminOrdersTab: React.FC<TabProps> = ({ searchTerm, showToast }) =>
 
   return (
     <div className="orders-tab-list">
-      {/* ** Validação defensiva ao iterar sobre a lista de pedidos filtrados */}
+      {/* Validação ao iterar sobre a lista de pedidos filtrados */}
       {Array.isArray(filteredOrders) && filteredOrders.map(order => (
         <div key={order.id} className="order-horizontal-card">
           <div className="order-left-info" style={{ display: 'flex', alignItems: 'center', gap: '15px', flexWrap: 'wrap' }}>
-            {/* ** Código identificador do pedido destacado na esquerda */}
+            {/* Código identificador do pedido destacado na esquerda */}
             <strong>Pedido #{order.id}</strong>
-            {/* ** E-mail do cliente exposto no início para identificação */}
+            {/* E-mail do cliente exposto no início para identificação */}
             {order.user && <span className="order-user-email" style={{ color: '#4b5563', fontSize: '14px' }}>- Cliente: {order.user.email}</span>}
             <span className="order-date-label" style={{ color: '#6b7280', fontSize: '13px' }}> - Realizado em: {order.data ? new Date(order.data).toLocaleDateString() : ''}</span>
             <span className="order-price-label"> - {order.total ? order.total.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}) : ''}</span>
@@ -143,13 +138,11 @@ export const AdminOrdersTab: React.FC<TabProps> = ({ searchTerm, showToast }) =>
         </div>
       ))}
 
-      {/* ** Modal centralizado que ofusca o fundo para alteração do status e envio de anexos */}
       {selectedOrder && (
         <div className="admin-custom-modal-overlay">
           <div className="admin-small-modal-box" style={{ maxWidth: '500px' }}>
             <h3>Processamento do Pedido #{selectedOrder.id}</h3>
             
-            {/* ** Detalhes completos do pedido carregados dinamicamente no Modal */}
             {loadingDetail ? (
               <div style={{ padding: '20px 0', textAlign: 'center', color: '#64748b' }}>Carregando detalhes...</div>
             ) : orderDetail ? (
@@ -179,7 +172,7 @@ export const AdminOrdersTab: React.FC<TabProps> = ({ searchTerm, showToast }) =>
 
             {newStatus === 'EM_TRANSPORTE' && (
               <div className="modal-form-row file-upload-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {/* ** Upload da Nota Fiscal estilizado de forma premium e elegante */}
+                {/* Upload da Nota Fiscal */}
                 <label style={{ fontWeight: '600', color: '#374151' }}>📎 Anexar Nota Fiscal (PDF):</label>
                 <div className="custom-file-input-wrapper" style={{ position: 'relative', display: 'inline-block' }}>
                   <label 
